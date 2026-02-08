@@ -1,29 +1,33 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../auth/AuthProvider";
 
 export default function Login() {
   const [email, setEmail] = useState("");
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleSubmit = e => {
     e.preventDefault();
-    localStorage.setItem("user", JSON.stringify({ email }));
+    login(email);
     navigate("/patients");
   };
 
   return (
-    <div>
+    <div style={{ padding: 20 }}>
       <h2>Login</h2>
-      <form onSubmit={handleLogin}>
-        <input 
-          type="email" 
-          placeholder="Email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          required 
+
+      <form onSubmit={handleSubmit}>
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={e => setEmail(e.target.value)}
+          required
         />
-        <button type="submit">Se connecter</button>
+
+        <button>Connexion</button>
       </form>
     </div>
   );
-} 
+}

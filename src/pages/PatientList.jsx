@@ -1,30 +1,25 @@
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function PatientList() {
   const [patients, setPatients] = useState([]);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const data = [
+    setPatients([
       { id: 1, fullName: "Ahmed Patient" },
-      { id: 2, fullName: "Sara Patient"},
-      { id: 3, fullName: "walid Patient" },
-      { id: 4, fullName: "saad Patient"},
-    ];
-    setPatients(data);
-    setLoading(false);
+      { id: 2, fullName: "Sara Patient" },
+      { id: 3, fullName: "Walid Patient" }
+    ]);
   }, []);
 
-  if (loading) return <p>Chargement...</p>;
-
   return (
-    <div >
-      <h2>Liste des Patients</h2>
+    <div style={{ padding: 20 }}>
+      <h2>Patients</h2>
+
       <ul>
         {patients.map(p => (
-          <li key={p.id} >
-            {p.fullName} 
+          <li key={p.id}>
+            {p.fullName} — <Link to={`/patients/${p.id}`}>Voir</Link>
           </li>
         ))}
       </ul>

@@ -1,12 +1,13 @@
+import React from "react";
 import { useParams } from "react-router-dom";
 
 export default function PatientDetails() {
-  const { id } = useParams(); 
+  const { id } = useParams();
 
   return (
-    <div>
-      <h2>Details du Patient ID: {id}</h2>
-      <p>Informations du patient s'affichent ici</p>
+    <div style={{ padding: 20 }}>
+      <h2>Détails Patient</h2>
+      <p>ID : {id}</p>
     </div>
   );
 }

@@ -1,20 +1,26 @@
-import { createContext } from "react";
+import React, { createContext, useContext, useState } from "react";
 
-export const AuthContext = createContext();
+const AuthContext = createContext();
 
-export function AuthProvider({ children }) {
- 
-  const isAuthenticated = () => localStorage.getItem("user") !== null;
-  
- 
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(JSON.parse(localStorage.getItem("user")));
+
+  const login = (email) => {
+    const u = { email };
+    localStorage.setItem("user", JSON.stringify(u));
+    setUser(u);
+  };
+
   const logout = () => {
     localStorage.removeItem("user");
-    window.location.href = "/login";
+    setUser(null);
   };
 
   return (
-    <AuthContext.Provider value={{ isAuthenticated, logout }}>
+    <AuthContext.Provider value={{ user, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-}
+};
+
+export const useAuth = () => useContext(AuthContext);
