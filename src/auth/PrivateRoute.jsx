@@ -1,8 +1,11 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
-import { useAuth } from "./AuthProvider";
+
+// Point 2 & 5: Vérifier si l'utilisateur est dans localStorage
+export const isAuthenticated = () => {
+  return localStorage.getItem("user") !== null;
+};
 
 export default function PrivateRoute({ children }) {
-  const { user } = useAuth();
-  return user ? children : <Navigate to="/login" />;
+  return isAuthenticated() ? children : <Navigate to="/login" />;
 }

@@ -1,70 +1,69 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import AppointmentForm from "./AppointmentForm";
 
 export default function AppointmentList() {
-  const [appointments, setAppointments] = useState([
-    { id: 1, patientName: "Ahmed", doctorName: "Dr Alami", date: "2026-02-10", price: 200 },
-    { id: 2, patientName: "Sara", doctorName: "Dr Bennani", date: "2026-02-15", price: 350 }
-  ]);
+  // L-data l-aslya lli dima khassha trje3 mlli d-dir Refresh
+  const defaultData = [
+    { id: 1, patientName: "Ahmed Patient", doctorName: "Dr. Alami", date: "2026-02-10", price: 200 },
+    { id: 2, patientName: "Sara Patient", doctorName: "Dr. Bennani", date: "2026-02-12", price: 350 }
+  ];
 
-  const [form, setForm] = useState({ patientName:"", doctorName:"", date:"", price:"" });
-  const [editId, setEditId] = useState(null);
+  const [appointments, setAppointments] = useState(() => {
+    // Kanchoufo l-session (temporary) bach n-khaliw l-modifs tban 7ta d-dir Refresh
+    const saved = sessionStorage.getItem("tempApps");
+    return saved ? JSON.parse(saved) : defaultData;
+  });
 
-  const save = e => {
-    e.preventDefault();
+  const [searchP, setSearchP] = useState("");
+  const [searchD, setSearchD] = useState("");
 
-    if(editId){
-      setAppointments(appointments.map(a=>a.id===editId?{...form,id:editId,price:Number(form.price)}:a));
-      setEditId(null);
-    }else{
-      setAppointments([...appointments,{...form,id:Date.now(),price:Number(form.price)}]);
-    }
+  useEffect(() => {
+    // Sauvgarda temporaire f l-session
+    sessionStorage.setItem("tempApps", JSON.stringify(appointments));
+  }, [appointments]);
 
-    setForm({ patientName:"", doctorName:"", date:"", price:"" });
-  };
-
-  const del=id=>{
-    if(window.confirm("Supprimer ?")){
-      setAppointments(appointments.filter(a=>a.id!==id));
-    }
-  };
-
-  const edit=a=>{
-    setEditId(a.id);
-    setForm(a);
-  };
-
-  const total=appointments.reduce((t,a)=>t+a.price,0);
+  const filteredData = appointments.filter((a) => {
+    const p = a.patientName ? String(a.patientName).toLowerCase() : "";
+    const d = a.doctorName ? String(a.doctorName).toLowerCase() : "";
+    return p.includes(searchP.toLowerCase()) && d.includes(searchD.toLowerCase());
+  });
 
   return (
-    <div style={{padding:20}}>
+    <div style={{ padding: "20px" }}>
+      <h2>Gestion des Rendez-vous</h2>
+      
+      <div style={{ marginBottom: "20px", display: "flex", gap: "10px" }}>
+        <input placeholder="Nom Patient..." onChange={(e) => setSearchP(e.target.value)} />
+        <input placeholder="Nom Docteur..." onChange={(e) => setSearchD(e.target.value)} />
+      </div>
 
-      <form onSubmit={save}>
-        <input placeholder="Patient" value={form.patientName} onChange={e=>setForm({...form,patientName:e.target.value})}/>
-        <input placeholder="Docteur" value={form.doctorName} onChange={e=>setForm({...form,doctorName:e.target.value})}/>
-        <input type="date" value={form.date} onChange={e=>setForm({...form,date:e.target.value})}/>
-        <input type="number" placeholder="Prix" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}/>
-        <button>{editId?"Modifier":"Ajouter"}</button>
-      </form>
+      <AppointmentForm onAdd={(newApp) => setAppointments([...appointments, { ...newApp, id: Date.now() }])} />
 
-      <table border="1" width="100%">
+      <table border="1" width="100%" style={{ marginTop: "20px", textAlign: "left", borderCollapse: "collapse" }}>
+        <thead>
+          <tr style={{ backgroundColor: "#f2f2f2" }}>
+            <th>Nom Patient</th><th>Nom Docteur</th><th>Date</th><th>Prix</th><th>Actions</th>
+          </tr>
+        </thead>
         <tbody>
-          {appointments.map(a=>(
+          {filteredData.map((a) => (
             <tr key={a.id}>
               <td>{a.patientName}</td>
               <td>{a.doctorName}</td>
               <td>{a.date}</td>
-              <td>{a.price}</td>
+              <td>{a.price} DH</td>
               <td>
-                <button onClick={()=>edit(a)}>Edit</button>
-                <button onClick={()=>del(a.id)}>X</button>
+                <Link to={`/appointments/${a.id}`}><button>Modifier</button></Link>
+                <button onClick={() => setAppointments(appointments.filter(x => x.id !== a.id))} style={{ marginLeft: "5px" }}>
+                  Supprimer
+                </button>
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-
-      <h3>Total: {total} DH</h3>
-
+      <h3 style={{ color: "green" }}>Total Revenu : {filteredData.reduce((t, a) => t + Number(a.price), 0)} DH</h3>
     </div>
   );
 }
